@@ -11,7 +11,10 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
+  adapter: new PrismaPg({
+    connectionString: process.env.DIRECT_URL || process.env.DATABASE_URL!,
+    ssl: { rejectUnauthorized: false },
+  }),
 });
 
 function requireEnv(name: string): string {
