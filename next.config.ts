@@ -2,10 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    // Cloudinary is supported for admin-uploaded imagery; local /images are unoptimised static assets.
+    // Admin-uploaded imagery: Cloudinary or Supabase Storage.
+    // Local /images are unoptimised static assets.
     remotePatterns: [
       { protocol: "https", hostname: "res.cloudinary.com" },
       { protocol: "https", hostname: "images.unsplash.com" },
+      { protocol: "https", hostname: "*.supabase.co" },
     ],
   },
   turbopack: {

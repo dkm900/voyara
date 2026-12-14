@@ -181,7 +181,7 @@ export function AdminDestinationsClient() {
       setEditing((prev) =>
         prev ? { ...prev, images: [...prev.images, { url: body.data.url }] } : prev,
       );
-      toast.success("Image added", body.data.provider === "cloudinary" ? "Stored on Cloudinary" : "Stored locally in /public/uploads");
+      toast.success("Image added", `Stored on ${body.data.provider === "cloudinary" ? "Cloudinary" : "Supabase Storage"}`);
     } catch (e) {
       toast.error("Upload failed", errorMessage(e));
     } finally {

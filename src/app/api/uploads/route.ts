@@ -1,8 +1,6 @@
 import { handleApi, ok, fail } from "@/lib/api";
 import { requireAdmin } from "@/lib/auth";
 import { env } from "@/lib/env";
-import { writeFile, mkdir } from "node:fs/promises";
-import path from "node:path";
 import { randomBytes } from "node:crypto";
 
 export const runtime = "nodejs";
@@ -11,10 +9,11 @@ export const dynamic = "force-dynamic";
 /**
  * POST /api/uploads — admin image upload.
  *  • If Cloudinary is configured (CLOUDINARY_CLOUD_NAME + preset) the file is
- *    pushed there.
- *  • Otherwise the file is stored locally under /public/uploads so the demo
- *    works with zero external accounts.
- * Accepts multipart/form-data with a single `file` field (jpg/png/webp ≤ 5 MB).
+ *    pushed there (unchanged behaviour).
+ *  • Otherwise the file is pushed to Supabase Storage through the Storage
+ *    REST API using the service-role key. Vercel's filesystem is read-only
+ *    and non-persistent, so there is NO local-disk fallback any more.
+ * Accepts multipart/form-data with a single `file` field (jpg/png/webp/avif ≤ 5 MB).
  */
 export const POST = handleApi(async (req) => {
   await requireAdmin();
@@ -44,17 +43,39 @@ export const POST = handleApi(async (req) => {
         const data = (await res.json()) as { secure_url: string };
         return ok({ url: data.secure_url, provider: "cloudinary" });
       }
-      console.warn("[uploads] cloudinary rejected, falling back to local:", res.status);
+      console.warn("[uploads] cloudinary rejected:", res.status);
     } catch (e) {
-      console.warn("[uploads] cloudinary unreachable, falling back to local:", e);
+      console.warn("[uploads] cloudinary unreachable:", e);
     }
   }
 
-  // --- local fallback -------------------------------------------------
-  const name = `${Date.now()}-${randomBytes(6).toString("hex")}.${ext}`;
-  const dir = path.join(process.cwd(), "public", "uploads");
-  await mkdir(dir, { recursive: true });
-  await writeFile(path.join(dir, name), Buffer.from(await file.arrayBuffer()));
+  // --- Supabase Storage (default on Vercel) --------------------------
+  const base = env.supabaseUrl.replace(/\/$/, "");
+  if (!base || !env.supabaseServiceRoleKey) {
+    return fail(
+      "No image storage configured. Set CLOUDINARY_* or SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY.",
+      503,
+    );
+  }
 
-  return ok({ url: `/uploads/${name}`, provider: "local" }, { status: 201 });
+  const bucket = env.storageBucket;
+  const key = `admin/${Date.now()}-${randomBytes(6).toString("hex")}.${ext}`;
+  const res = await fetch(`${base}/storage/v1/object/${bucket}/${key}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.supabaseServiceRoleKey}`,
+      "Content-Type": file.type,
+      "x-upsert": "false",
+    },
+    body: Buffer.from(await file.arrayBuffer()),
+  });
+
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    console.error("[uploads] supabase storage error", res.status, detail.slice(0, 300));
+    return fail("Image upload failed — check the Supabase Storage bucket and keys.", 502);
+  }
+
+  const url = `${base}/storage/v1/object/public/${bucket}/${key}`;
+  return ok({ url, provider: "supabase" }, { status: 201 });
 });

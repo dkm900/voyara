@@ -26,10 +26,6 @@ export async function loadBooking(reference: string) {
   });
 }
 
-export async function loadBookingById(id: string) {
-  return prisma.booking.findUnique({ where: { id }, include: bookingInclude });
-}
-
 export function toBookingSummary(b: BookingRow): BookingSummary {
   const latestPayment = b.payments[0];
   return {

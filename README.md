@@ -20,8 +20,8 @@ and run operations from a role-protected admin console with analytics.
 | Framework | Next.js 16 (App Router, TypeScript, Turbopack) |
 | Styling   | Tailwind CSS v4 + custom design tokens, Framer Motion / GSAP scroll effects, Lucide icons |
 | Charts    | Recharts (admin analytics) |
-| Maps      | Leaflet / react-leaflet |
-| Database  | PostgreSQL (embedded, zero-install) + Prisma 7 (driver adapter) |
+| Maps      | Leaflet (dynamic client component, bundled dark basemap) |
+| Database  | Supabase (PostgreSQL) + Prisma 7 driver adapter (`@prisma/adapter-pg`) |
 | Auth      | Custom email/password with JWT session cookie (HttpOnly, SameSite=Lax), bcrypt, role gate `CUSTOMER` / `ADMIN` |
 | PDF       | pdfkit (booking confirmation) |
 | Validation| Zod on every mutating API route; prices & seat counts always recomputed server-side |
@@ -53,35 +53,54 @@ photography):
   detail pages, auth, booking/checkout and the customer dashboard all share
   the same dark system; forms stay fully usable.
 
-## Quick start
+## Quick start (Supabase)
 
 ```bash
-npm install
+npm install            # runs `prisma generate` via postinstall
 
-# 1. start the bundled PostgreSQL (cluster in var/, port 5433, db "voyara")
-npm run db:up
+# 1. create a Supabase project and fill .env (see .env.example) —
+#    DATABASE_URL (pooler :6543), DIRECT_URL (:5432), AUTH_SECRET,
+#    NEXT_PUBLIC_APP_URL, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
 
-# 2. apply schema migrations + seed demo data
-npm run db:migrate
-npm run db:seed
+# 2. apply schema migrations + seed demo data (needs DIRECT_URL/DATABASE_URL)
+npm run db:deploy      # prisma migrate deploy → Supabase
+npm run db:seed        # seed demo content (needs SEED_* passwords in .env)
 
 # 3. run the app
-npm run dev          # development → http://localhost:3000
+npm run dev            # development → http://localhost:3000
 npm run build && npm start   # production
 ```
 
-Environment is read from `.env` (see `.env.example`). Never commit real secrets;
-`.env.example` documents every variable.
+Environment is read from `.env` (see `.env.example`). Never commit real
+secrets; `.env.example` documents every variable.
 
 ### npm scripts
 
 | Script | Purpose |
 |--------|---------|
-| `npm run dev` / `build` / `start` / `lint` | Next.js workflows |
-| `npm run db:up` | Start the embedded PostgreSQL |
-| `npm run db:migrate` | Apply Prisma migrations (`prisma migrate deploy`) |
+| `npm run dev` / `build` / `start` / `lint` | Next.js workflows (build runs `prisma generate` first) |
+| `npm run db:migrate` | Create/apply migrations during development |
+| `npm run db:deploy` | Apply committed migrations (`prisma migrate deploy`, e.g. to Supabase) |
 | `npm run db:seed` | Seed demo categories, destinations, packages, users, reviews, coupons, bookings |
 | `npm run db:studio` | Prisma Studio |
+
+## Deploying (Vercel + Supabase)
+
+1. **Supabase** → create a project → Project Settings → Database → copy the
+   **pooler** connection string (port 6543, `sslmode=require`) into
+   `DATABASE_URL` and the **direct** connection string (port 5432) into
+   `DIRECT_URL`.
+2. Run `npm run db:deploy && npm run db:seed` from your laptop against that
+   project (env vars passed in the shell or `.env`).
+3. **Storage** → create a *public* bucket named `voyara-uploads`
+   (Storage → New bucket → toggle *Public bucket* → Save). Uploads use the
+   service-role key (`SUPABASE_SERVICE_ROLE_KEY`), which never ships to the
+   browser.
+4. **Vercel** → import the Git repo (Root Directory left empty — the repo
+   root *is* the Next.js app), Node 22.x, add every variable from
+   `.env.example` to Production/Preview, deploy.
+5. All pages that query the database are `force-dynamic`, so `next build`
+   never needs a live database.
 
 ## Demo credentials
 
@@ -132,7 +151,7 @@ channels — whichever the environment allows:
 
 1. `voyara_session` HttpOnly cookie (normal browsers; `SameSite=None;
    Partitioned` over HTTPS so it also works inside cross-site iframe previews);
-2. `?t=` on page URLs (middleware verifies it, injects `x-session-token` for
+2. `?t=` on page URLs (the `src/proxy.ts` handler verifies it, injects `x-session-token` for
    the render, then best-effort sets the cookie);
 3. `Authorization: Bearer` on client API calls (token kept in `localStorage`
    under `voyara_token`, seeded at sign-in).
@@ -177,32 +196,29 @@ the payments API never reads card data. Exits non-zero on any failure.
 ## Project layout
 
 ```
-prisma/            schema, migrations, seed
-scripts/           start-db.mjs, acceptance.py
+prisma/            schema, migrations, seed (+ prisma.config.ts at root)
+scripts/           acceptance.py (69-check end-to-end suite)
 src/app/(site)/    public pages (home, explore, destinations, packages,
                    booking, checkout, confirmation, about, contact, dashboard)
 src/app/(auth)/    login, register
 src/app/admin/     admin console pages (role-gated layout)
 src/app/api/       REST routes (envelope { ok, data })
+src/proxy.ts       session token → request header / cookie bridge
 src/components/    design system (ui/), motion/, cards/, home/, explore/,
                    booking/, dashboard/, admin/, layout/
-src/lib/           db, auth, validation, pricing, queries, bookings, rate-limit
-public/images/     generated destination/package imagery
-var/pgdata/        embedded PostgreSQL cluster (local only)
-```
-
-## Visual QA
-
-`scripts/qa-shots.mjs` (Playwright, dev-only) screenshots the public pages,
-then signs in as the demo customer to capture dashboard and checkout:
-
-```bash
-node scripts/qa-shots.mjs   # writes qa/*.png
+src/lib/           db, auth, env, validation, pricing, queries, bookings
+public/images/     generated destination/package imagery + leaflet markers
 ```
 
 ## Notes
 
-- The embedded Postgres listens on `127.0.0.1:5433` only — not exposed externally.
-- `npm run db:up` boots it; the cluster persists in `var/pgdata`.
-- Reset everything: `npx prisma migrate reset --force && npm run db:seed`
+- `.env` is gitignored (only `.env.example` is committed) and was never
+  part of git history.
+- The embedded Postgres and its `var/` cluster were removed — the app talks
+  to Supabase (or any Postgres) through `DATABASE_URL` only.
+- `src/generated/prisma/` is committed so installs/builds need no database;
+  `prisma generate` (postinstall) refreshes it.
+- Reset a database: `npx prisma migrate reset --force && npm run db:seed`
   (Prisma 7 no longer runs the seed implicitly — always seed after a reset).
+- `scripts/acceptance.py` expects a running instance on `:3000` with a
+  seeded database.

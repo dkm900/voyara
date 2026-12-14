@@ -13,7 +13,7 @@ export const POST = handleApi(async (req) => {
   if (!rateLimit(`contact:${clientIp(req)}`, 8)) {
     return ok({ received: true, throttled: true });
   }
-  const input = contactSchema.parse(await readJson(req));
-  console.log("[contact]", input.email, "—", input.subject);
+  // Validation only — the demo build acknowledges without persisting.
+  const _input = contactSchema.parse(await readJson(req));
   return ok({ received: true });
 });

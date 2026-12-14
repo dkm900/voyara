@@ -14,6 +14,16 @@ const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
 });
 
+function requireEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) {
+    throw new Error(
+      `Missing ${name}. Set it in .env (see .env.example) before running db:seed.`,
+    );
+  }
+  return value;
+}
+
 /* ------------------------------------------------------------------ */
 /* helpers                                                            */
 /* ------------------------------------------------------------------ */
@@ -751,8 +761,8 @@ async function main() {
 
   /* ---------------- users ---------------- */
   console.log("→ users");
-  const adminPw = await bcrypt.hash(process.env.SEED_ADMIN_PASSWORD || "Admin@123", 12);
-  const custPw = await bcrypt.hash(process.env.SEED_CUSTOMER_PASSWORD || "Travel@123", 12);
+  const adminPw = await bcrypt.hash(requireEnv("SEED_ADMIN_PASSWORD"), 12);
+  const custPw = await bcrypt.hash(requireEnv("SEED_CUSTOMER_PASSWORD"), 12);
 
   await prisma.user.create({
     data: {

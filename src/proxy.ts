@@ -22,7 +22,7 @@ import { jwtVerify } from "jose";
 const COOKIE = "voyara_session";
 const TTL_SECONDS = 60 * 60 * 24 * 7;
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const t = req.nextUrl.searchParams.get("t");
   if (t) {
     try {

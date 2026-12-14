@@ -34,27 +34,6 @@ export function formatDateLong(date: Date | string): string {
   });
 }
 
-export function monthLabel(date: Date | string): string {
-  const d = typeof date === "string" ? new Date(date) : date;
-  return d.toLocaleDateString("en-IN", { month: "short", year: "numeric" });
-}
-
-export function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)+/g, "");
-}
-
-export function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? "")
-    .join("");
-}
-
 export function timeAgo(date: Date | string): string {
   const d = typeof date === "string" ? new Date(date) : date;
   const seconds = Math.floor((Date.now() - d.getTime()) / 1000);
@@ -68,10 +47,6 @@ export function timeAgo(date: Date | string): string {
   const months = Math.floor(days / 30);
   if (months < 12) return `${months}mo ago`;
   return `${Math.floor(months / 12)}y ago`;
-}
-
-export function pluralise(count: number, singular: string, plural?: string) {
-  return `${count} ${count === 1 ? singular : plural ?? `${singular}s`}`;
 }
 
 /** Uppercase enum-ish value → human label ("HILL_STATION" → "Hill Station") */

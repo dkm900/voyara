@@ -1,5 +1,3 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
 # dependencies
 /node_modules
 /.pnp
@@ -30,8 +28,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files — keep only the template
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -40,10 +39,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# voyara local data
+# local-only data and artifacts (never part of the repo)
 /var/
 /qa/
 *.log
-
-# generated artifacts that rebuild locally
+/public/uploads
 /prisma/*.db

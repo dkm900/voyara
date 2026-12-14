@@ -4,10 +4,10 @@ Voyara end-to-end acceptance checks.
 
 Requires:
   - app running (npm run start) on BASE (default http://127.0.0.1:3000)
-  - embedded Postgres up (npm run db:up) with seed applied (npm run db:seed)
+  - a seeded database reachable through DATABASE_URL (Supabase or local)
 
 Run:  python3 scripts/acceptance.py
-Exits non-zero if any check fails. ~40 checks across pages, auth, booking,
+Exits non-zero if any check fails. 69 checks across pages, auth, booking,
 payments, coupons, wishlist, reviews, dashboard, admin RBAC and demo-safety.
 """
 

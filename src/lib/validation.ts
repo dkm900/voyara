@@ -231,7 +231,4 @@ export const bookingStatusSchema = z.object({
   notes: z.string().max(500).optional(),
 });
 
-export type RegisterInput = z.infer<typeof registerSchema>;
 export type BookingCreateInput = z.infer<typeof bookingCreateSchema>;
-export type DestinationInput = z.infer<typeof destinationInputSchema>;
-export type PackageInput = z.infer<typeof packageInputSchema>;

@@ -42,7 +42,7 @@ export async function verifyPassword(
  * The token is also embedded in post-login URLs (`?t=`) by the client so the
  * app keeps working where cookies are unavailable (previews embedded in a
  * cross-site iframe, proxies that drop Set-Cookie, blocked third-party
- * cookies). See `src/middleware.ts`.
+ * cookies). See `src/proxy.ts`.
  */
 export async function createSession(user: SessionUser): Promise<string> {
   const token = await new SignJWT({
