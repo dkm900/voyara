@@ -1,0 +1,275 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   VOYARA DESIGN SYSTEM — CINEMATIC EDITION
+   Premium travel brand: midnight navy canvas, editorial white type,
+   coral accents. Legacy light tokens (ink/cream/sand/gold) remain defined
+   for the admin console, which intentionally keeps its light theme.
+   ========================================================================== */
+
+@theme {
+  /* ---- cinematic dark palette (primary) ---- */
+  --color-night: #0a0f1d; /* page canvas */
+  --color-night-2: #0e1526; /* alternating sections */
+  --color-deep: #06090f; /* deepest — nav, footer, overlays */
+  --color-surface: #121a2f; /* cards, panels */
+  --color-surface-2: #17213a; /* raised / hover surfaces */
+  --color-line: #2b3656; /* hairline borders */
+
+  --color-paper: #f4f5f9; /* primary text on dark */
+  --color-paper-2: #c6cddd; /* secondary text */
+  --color-muted: #8b96b0; /* muted text */
+
+  --color-coral: #ff6a3d; /* accent */
+  --color-coral-light: #ff8f66;
+  --color-coral-dark: #e2551f;
+
+  /* ---- legacy light tokens (admin console + shared fallbacks) ---- */
+  --color-ink-950: #060911;
+  --color-ink-900: #0a0f1e;
+  --color-ink-850: #0e1426;
+  --color-ink-800: #131a30;
+  --color-ink-700: #1d2745;
+  --color-ink-600: #2c3860;
+  --color-ink-400: #5d688a;
+  --color-ink-300: #8f97b3;
+
+  --color-cream: #faf6ef;
+  --color-cream-100: #f5efe5;
+  --color-cream-200: #ece3d5;
+  --color-sand: #e4d8c4;
+  --color-sand-dark: #cfc0a6;
+
+  --color-gold: #c9a45c;
+  --color-gold-light: #e8cf98;
+  --color-gold-dark: #a5813f;
+
+  --color-teal: #2fa3a0;
+  --color-teal-light: #5ec4c1;
+  --color-clay: #d07f4a;
+  --color-rose: #c76b80;
+  --color-success: #34b07d;
+  --color-danger: #e05a5a;
+
+  /* ---- typography ---- */
+  --font-display: var(--font-archivo), "Archivo", ui-sans-serif, system-ui,
+    sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
+
+  /* ---- elevation ---- */
+  --shadow-luxe: 0 30px 60px -30px rgb(0 0 0 / 0.7);
+  --shadow-card: 0 18px 40px -24px rgb(0 0 0 / 0.55);
+  --shadow-coral: 0 14px 34px -16px rgb(255 106 61 / 0.45);
+
+  /* ---- motion ---- */
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ------------------------------- base ---------------------------------- */
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-night);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--color-coral);
+  color: var(--color-deep);
+}
+
+/* focus visibility everywhere */
+:focus-visible {
+  outline: 2px solid var(--color-coral);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* scrollbar (webkit) */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-deep);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-surface-2);
+  border-radius: 999px;
+  border: 2px solid var(--color-deep);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-coral-dark);
+}
+
+/* ---------------------------- typography ------------------------------- */
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.04;
+}
+
+.serif {
+  font-family: var(--font-serif);
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+/* editorial uppercase display helper (reference: DISCOVER JAPAN) */
+.display-cinematic {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 0.96;
+  font-weight: 900;
+}
+
+/* ---------------------------- surfaces --------------------------------- */
+
+.glass {
+  background: rgb(10 15 29 / 0.55);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgb(255 255 255 / 0.14);
+}
+
+.glass-light {
+  background: rgb(6 9 15 / 0.82);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* thin coral divider with a diamond */
+.divider-diamond {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.divider-diamond::before,
+.divider-diamond::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, var(--color-coral), transparent);
+  opacity: 0.6;
+}
+
+/* --------------------------- animations -------------------------------- */
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: marquee 38s linear infinite;
+}
+
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(1.5deg);
+  }
+}
+.animate-floaty {
+  animation: floaty 7s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-surface-2);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 0.08),
+    transparent
+  );
+  animation: shimmer 1.6s infinite;
+}
+.skeleton-dark {
+  background: var(--color-surface);
+}
+.skeleton-dark::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 0.08),
+    transparent
+  );
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-spin-slow {
+  animation: spin-slow 2.4s linear infinite;
+}
+
+/* image reveal wrapper */
+.image-reveal {
+  clip-path: inset(0 0 100% 0);
+}
+.image-reveal.is-visible {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1.1s var(--ease-luxe);
+}
+
+/* --------------------------- accessibility ----------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
